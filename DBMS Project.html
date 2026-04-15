@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blood Bank</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #d90429;
+      --dark-red: #a5011a;
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --surface2: #242424;
+      --text: #f0f0f0;
+      --muted: #888;
+      --border: #2e2e2e;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── PAGES ── */
+    .page { display: none; min-height: 100vh; }
+    .page.active { display: flex; }
+
+    /* ── LOGIN PAGE ── */
+    #page-login {
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 60% 40%, #3a000e 0%, #0f0f0f 70%);
+    }
+
+    .login-wrap {
+      width: 360px;
+      animation: fadeUp .5s ease both;
+    }
+
+    .login-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      letter-spacing: 2px;
+      color: var(--red);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .login-tagline {
+      text-align: center;
+      color: var(--muted);
+      font-size: .85rem;
+      margin-bottom: 36px;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+    }
+
+    .login-card h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 6px; }
+    .field input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .field input:focus { border-color: var(--red); }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: var(--red);
+      color: #fff;
+      font-family: inherit;
+      font-size: .95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+    }
+    .btn:hover { background: var(--dark-red); }
+    .btn:active { transform: scale(.97); }
+    .btn-full { width: 100%; }
+
+    .error-msg {
+      color: #ff6b6b;
+      font-size: .82rem;
+      margin-top: 12px;
+      min-height: 18px;
+    }
+
+    /* ── APP LAYOUT ── */
+    #page-app { flex-direction: row; }
+
+    .sidebar {
+      width: 220px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 28px 20px;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+    }
+
+    .sidebar-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      color: var(--red);
+      letter-spacing: 1px;
+      margin-bottom: 36px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+      margin-bottom: 4px;
+      border: none;
+      background: none;
+      font-family: inherit;
+      width: 100%;
+      text-align: left;
+    }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: #2a0009; color: var(--red); }
+    .nav-item .icon { font-size: 1.1rem; }
+
+    .sidebar-logout {
+      margin-top: auto;
+    }
+
+    /* ── MAIN CONTENT ── */
+    .main-content {
+      margin-left: 220px;
+      padding: 40px;
+      flex: 1;
+      min-height: 100vh;
+    }
+
+    .view { display: none; animation: fadeUp .3s ease both; }
+    .view.active { display: block; }
+
+    /* ── DASHBOARD ── */
+    .page-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .page-sub { color: var(--muted); font-size: .9rem; margin-bottom: 32px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .stat-card .label { color: var(--muted); font-size: .82rem; margin-bottom: 10px; }
+    .stat-card .value { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; color: var(--red); }
+    .stat-card .desc { color: var(--muted); font-size: .8rem; margin-top: 4px; }
+
+    .blood-grid {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .blood-grid h3 { font-size: 1rem; font-weight: 600; margin-bottom: 20px; }
+    .blood-types { display: flex; flex-wrap: wrap; gap: 12px; }
+    .blood-badge {
+      background: #2a0009;
+      border: 1px solid #5a0015;
+      border-radius: 10px;
+      padding: 10px 20px;
+      text-align: center;
+      min-width: 80px;
+    }
+    .blood-badge .bg { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: var(--red); }
+    .blood-badge .cnt { font-size: .78rem; color: var(--muted); }
+
+    /* ── ADD DONOR ── */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      max-width: 480px;
+    }
+
+    .form-card .field input { background: var(--bg); }
+
+    .success-msg { color: #4ade80; font-size: .88rem; margin-top: 16px; min-height: 20px; }
+
+    /* ── VIEW DONORS ── */
+    .search-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      max-width: 480px;
+    }
+    .search-bar input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: .9rem;
+      outline: none;
+    }
+    .search-bar input:focus { border-color: var(--red); }
+
+    .donors-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .donors-table th {
+      text-align: left;
+      padding: 14px 20px;
+      font-size: .78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      border-bottom: 1px solid var(--border);
+    }
+    .donors-table td {
+      padding: 14px 20px;
+      font-size: .9rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .donors-table tr:last-child td { border-bottom: none; }
+    .donors-table tr:hover td { background: var(--surface2); }
+
+    .blood-pill {
+      display: inline-block;
+      background: #2a0009;
+      color: var(--red);
+      border: 1px solid #5a0015;
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: .82rem;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: .9rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color .2s, background .2s;
+    }
+    .btn-delete:hover { color: #ff6b6b; background: #2a0909; }
+
+    /* ── ANIMATION ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN PAGE ══════════ -->
+<div id="page-login" class="page active">
+  <div class="login-wrap">
+    <div class="login-brand">🩸 Blood Bank</div>
+    <div class="login-tagline">Donor Management System</div>
+    <div class="login-card">
+      <h2>Sign in to continue</h2>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="admin">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter') doLogin()">
+      </div>
+      <button class="btn btn-full" onclick="doLogin()">Login</button>
+      <div class="error-msg" id="login-error"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APP PAGE ══════════ -->
+<div id="page-app" class="page">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">🩸 Blood Bank</div>
+    <button class="nav-item active" onclick="showView('dashboard', this)">
+      <span class="icon">📊</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="showView('add-donor', this)">
+      <span class="icon">➕</span> Add Donor
+    </button>
+    <button class="nav-item" onclick="showView('view-donors', this)">
+      <span class="icon">👥</span> View Donors
+    </button>
+    <div class="sidebar-logout">
+      <button class="nav-item" onclick="doLogout()">
+        <span class="icon">🚪</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+
+    <!-- Dashboard View -->
+    <div id="view-dashboard" class="view active">
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub">Welcome back. Here's your overview.</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total Donors</div>
+          <div class="value" id="stat-total">0</div>
+          <div class="desc">Registered donors</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Blood Groups</div>
+          <div class="value" id="stat-groups">0</div>
+          <div class="desc">Unique types available</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Cities</div>
+          <div class="value" id="stat-cities">0</div>
+          <div class="desc">Locations covered</div>
+        </div>
+      </div>
+      <div class="blood-grid">
+        <h3>Donors by Blood Group</h3>
+        <div class="blood-types" id="blood-type-grid"></div>
+      </div>
+    </div>
+
+    <!-- Add Donor View -->
+    <div id="view-add-donor" class="view">
+      <div class="page-title">Add Donor</div>
+      <div class="page-sub">Register a new blood donor.</div>
+      <div class="form-card">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="donor-name" placeholder="e.g. Ravi Kumar">
+        </div>
+        <div class="field">
+          <label>Blood Group</label>
+          <input type="text" id="donor-blood" placeholder="e.g. A+, O-, B+">
+        </div>
+        <div class="field">
+          <label>City</label>
+          <input type="text" id="donor-city" placeholder="e.g. Bengaluru">
+        </div>
+        <button class="btn" onclick="addDonor()">Add Donor</button>
+        <div class="success-msg" id="add-msg"></div>
+      </div>
+    </div>
+
+    <!-- View Donors -->
+    <div id="view-view-donors" class="view">
+      <div class="page-title">View Donors</div>
+      <div class="page-sub">Browse and search registered donors.</div>
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="Search by name, blood group or city…" oninput="renderTable()">
+      </div>
+      <table class="donors-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Blood Group</th>
+            <th>City</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="donors-tbody"></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── DATA ──
+  let donors = JSON.parse(localStorage.getItem('bb_donors')) || [];
+
+  function save() {
+    localStorage.setItem('bb_donors', JSON.stringify(donors));
+  }
+
+  // ── LOGIN ──
+  function doLogin() {
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value;
+    const err = document.getElementById('login-error');
+    if (u === 'admin' && p === 'admin') {
+      document.getElementById('page-login').classList.remove('active');
+      document.getElementById('page-app').classList.add('active');
+      refreshDashboard();
+      err.textContent = '';
+    } else {
+      err.textContent = 'Invalid username or password.';
+    }
+  }
+
+  function doLogout() {
+    document.getElementById('page-app').classList.remove('active');
+    document.getElementById('page-login').classList.add('active');
+    document.getElementById('login-user').value = '';
+    document.getElementById('login-pass').value = '';
+  }
+
+  // ── NAVIGATION ──
+  function showView(name, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    btn.classList.add('active');
+    if (name === 'dashboard') refreshDashboard();
+    if (name === 'view-donors') renderTable();
+  }
+
+  // ── ADD DONOR ──
+  function addDonor() {
+    const name  = document.getElementById('donor-name').value.trim();
+    const blood = document.getElementById('donor-blood').value.trim();
+    const city  = document.getElementById('donor-city').value.trim();
+    const msg   = document.getElementById('add-msg');
+
+    if (!name || !blood || !city) {
+      msg.style.color = '#ff6b6b';
+      msg.textContent = 'Please fill in all fields.';
+      return;
+    }
+
+    donors.push({ name, blood: blood.toUpperCase(), city });
+    save();
+
+    document.getElementById('donor-name').value = '';
+    document.getElementById('donor-blood').value = '';
+    document.getElementById('donor-city').value = '';
+
+    msg.style.color = '#4ade80';
+    msg.textContent = '✓ Donor added successfully!';
+    setTimeout(() => msg.textContent = '', 3000);
+  }
+
+  // ── VIEW DONORS TABLE ──
+  function renderTable() {
+    const q = (document.getElementById('search-input').value || '').toLowerCase();
+    const tbody = document.getElementById('donors-tbody');
+    const filtered = donors.filter(d =>
+      d.name.toLowerCase().includes(q) ||
+      d.blood.toLowerCase().includes(q) ||
+      d.city.toLowerCase().includes(q)
+    );
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5">
+        <div class="empty-state">
+          <div class="icon">🔍</div>
+          <div>${donors.length === 0 ? 'No donors registered yet.' : 'No results found.'}</div>
+        </div>
+      </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((d, i) => `
+      <tr>
+        <td style="color:var(--muted)">${i + 1}</td>
+        <td>${d.name}</td>
+        <td><span class="blood-pill">${d.blood}</span></td>
+        <td>${d.city}</td>
+        <td><button class="btn-delete" onclick="deleteDonor('${d.name}', '${d.blood}', '${d.city}')">✕</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function deleteDonor(name, blood, city) {
+    donors = donors.filter(d => !(d.name === name && d.blood === blood && d.city === city));
+    save();
+    renderTable();
+    refreshDashboard();
+  }
+
+  // ── DASHBOARD ──
+  function refreshDashboard() {
+    document.getElementById('stat-total').textContent = donors.length;
+    const groups = new Set(donors.map(d => d.blood));
+    const cities = new Set(donors.map(d => d.city.toLowerCase()));
+    document.getElementById('stat-groups').textContent = groups.size;
+    document.getElementById('stat-cities').textContent = cities.size;
+
+    const counts = {};
+    donors.forEach(d => counts[d.blood] = (counts[d.blood] || 0) + 1);
+
+    const grid = document.getElementById('blood-type-grid');
+    if (Object.keys(counts).length === 0) {
+      grid.innerHTML = '<span style="color:var(--muted);font-size:.88rem">No donors yet.</span>';
+    } else {
+      grid.innerHTML = Object.entries(counts).map(([bg, cnt]) => `
+        <div class="blood-badge">
+          <div class="bg">${bg}</div>
+          <div class="cnt">${cnt} donor${cnt > 1 ? 's' : ''}</div>
+        </div>
+      `).join('');
+    }
+  }
+</script>
+</body>
+</html>
